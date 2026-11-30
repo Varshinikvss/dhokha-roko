@@ -648,8 +648,11 @@ function bindEvents() {
     if (voice.isListening) {
       const done = voice.finishListening();
       stopVisualListening();
-      if (done && done.text) {
-        await processSpokenResult(done.text, done.confidence);
+      const liveText = $("live-transcript").textContent.trim();
+      const fallbackText = liveText && liveText !== "..." ? liveText : "";
+      const spokenText = (done && done.text) ? done.text : fallbackText;
+      if (spokenText) {
+        await processSpokenResult(spokenText, done?.confidence ?? 0.78);
       } else {
         handleSpeechFailure("");
       }

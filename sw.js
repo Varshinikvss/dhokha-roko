@@ -1,5 +1,6 @@
-// Caches ONLY static app shell files. Never caches audio, transcripts, or user data.
-const CACHE_NAME = "dhokha-roko-v1";
+// Caches static app shell files with network-first updates so GitHub Pages updates appear immediately.
+// Never caches audio, transcripts, or user data.
+const CACHE_NAME = "dhokha-roko-v2";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -40,6 +41,14 @@ self.addEventListener("fetch", (event) => {
   if (url.origin !== self.location.origin) return;
 
   event.respondWith(
-    caches.match(event.request).then((cached) => cached || fetch(event.request))
+    fetch(event.request)
+      .then((res) => {
+        if (res && res.status === 200) {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+        }
+        return res;
+      })
+      .catch(() => caches.match(event.request))
   );
 });
