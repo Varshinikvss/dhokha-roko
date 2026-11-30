@@ -1,6 +1,6 @@
 // Caches static app shell files with network-first updates so GitHub Pages updates appear immediately.
 // Never caches audio, transcripts, or user data.
-const CACHE_NAME = "dhokha-roko-v2";
+const CACHE_NAME = "dhokha-roko-v3";
 const APP_SHELL = [
   "./",
   "./index.html",

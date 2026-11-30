@@ -264,10 +264,10 @@ export function getNextFollowupQuestion(signals, askedKeys, maxQuestions = 3) {
 export function parseYesNoVoice(text) {
   if (!text) return null;
   const clean = text.trim().toLowerCase();
-  if (/^(yes|yeah|yep|correct|right|haan|han|ha|ji|bilkul|सही|हाँ|हां|जी|हो|হ্যাঁ|ஆம்|అవును|ಹೌದು|അതെ|ਹਾਂ|ہاں|હા)/i.test(clean)) {
+  if (/^(yes|yeah|yep|correct|right|haan|han|ha|ji|bilkul|avunu|aama|houdu|athe|ho|hoy|सही|हाँ|हां|जी|हो|हय|हँ|आं|आम्|হ্যাঁ|হয়|হোয়|ஆம்|అవును|ಹೌದು|അതെ|ਹਾਂ|ہاں|હા|ହଁ|औ|ᱦᱚᱭ|ها)/i.test(clean)) {
     return true;
   }
-  if (/^(no|nope|nah|wrong|nahi|nahin|na|mat|नहीं|नही|ना|नाही|না|இல்லை|కాదు|ಇಲ್ಲ|അല്ല|ਨਹੀਂ|نہیں|ના)/i.test(clean)) {
+  if (/^(no|nope|nah|wrong|nahi|nahin|na|mat|kaadu|kadu|illai|illa|alla|nako|नहीं|नही|नहि|नेईं|ना|नाही|न|না|নহয়|নত্তে|இல்லை|కాదు|ಇಲ್ಲ|അല്ല|ਨਹੀਂ|نہیں|ના|ନା|नङा|ᱵᱟᱝ|نه)/i.test(clean)) {
     return false;
   }
   return null;

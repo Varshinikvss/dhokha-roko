@@ -392,6 +392,13 @@ body, button, input, textarea, select, p, span, a, li {
   color: var(--text);
 }
 
+.question-text-en {
+  margin: 6px 0 0;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
 .yesno-row {
   display: grid;
   grid-template-columns: 1fr 1fr;

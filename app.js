@@ -95,8 +95,11 @@ function applyLanguageUI() {
   $("home-nothing-saved").textContent = t(state.langCode, "nothingSaved");
 
   $("listen-mic-label").textContent = t(state.langCode, "tapWhenDone");
-  $("btn-ans-yes").textContent = t(state.langCode, "yes");
-  $("btn-ans-no").textContent = t(state.langCode, "no");
+  $("btn-listen-back").textContent = t(state.langCode, "backHome");
+  $("transcript-caption").textContent = t(state.langCode, "liveTranscriptLabel");
+  $("answer-mic-caption").textContent = t(state.langCode, "answerMicCaption");
+  $("btn-ans-yes").textContent = state.awaitingFactConfirm ? t(state.langCode, "correctBtn") : t(state.langCode, "yes");
+  $("btn-ans-no").textContent = state.awaitingFactConfirm ? t(state.langCode, "wrongBtn") : t(state.langCode, "no");
   $("btn-ans-skip").textContent = t(state.langCode, "notSureBtn");
   $("btn-try-again").textContent = t(state.langCode, "tryAgain");
   $("listen-type-input").placeholder = t(state.langCode, "typePlaceholder");
@@ -145,6 +148,17 @@ function applyLanguageUI() {
   document.querySelectorAll(".lang-option").forEach((el) => {
     el.classList.toggle("active", el.dataset.code === state.langCode);
   });
+}
+
+function setQuestionPrompt(localText, englishText) {
+  $("listening-prompt-text").textContent = localText;
+  if (state.langCode !== "en" && englishText && englishText !== localText) {
+    $("listening-prompt-en").textContent = englishText;
+    $("listening-prompt-en").hidden = false;
+  } else {
+    $("listening-prompt-en").textContent = "";
+    $("listening-prompt-en").hidden = true;
+  }
 }
 
 function showBanner(text, yesLabel, onYes, noLabel, onNo) {
@@ -211,6 +225,20 @@ function renderLanguageGrid() {
       if (state.screen === "answer" && state.result) {
         state.result = scoreSignals(state.signals, state.rules, state.langCode);
         renderAnswerScreen();
+        speakAnswerAloud();
+      } else if (state.screen === "listening" && state.activeFollowup) {
+        const qText = t(state.langCode, state.activeFollowup.promptKey);
+        setQuestionPrompt(qText, t("en", state.activeFollowup.promptKey));
+        voice.speak(qText, state.langCode);
+      } else if (state.screen === "listening" && state.awaitingFactConfirm) {
+        const confirmText = buildFactConfirmation(state.signals, state.langCode);
+        if (confirmText) {
+          setQuestionPrompt(confirmText, buildFactConfirmation(state.signals, "en"));
+          voice.speak(confirmText, state.langCode);
+        }
+      } else if (state.screen === "listening") {
+        setQuestionPrompt(t(state.langCode, "listenHint"), t("en", "listenHint"));
+        voice.speak(t(state.langCode, "listenHint"), state.langCode);
       } else {
         voice.speak(t(state.langCode, "greeting"), state.langCode);
       }
@@ -249,7 +277,7 @@ async function runDemoScenario(demo) {
 function startMainVoiceFlow() {
   resetSessionData();
   showScreen("listening");
-  $("listening-prompt-text").textContent = t(state.langCode, "listenHint");
+  setQuestionPrompt(t(state.langCode, "listenHint"), t("en", "listenHint"));
   $("live-transcript").textContent = "...";
   startVoiceCapture();
 }
@@ -442,10 +470,11 @@ async function handleUserInput(rawText, confidence = 0.9, isDemo = false) {
     const confirmText = buildFactConfirmation(state.signals, state.langCode);
     if (confirmText) {
       state.awaitingFactConfirm = true;
-      $("listening-prompt-text").textContent = confirmText;
+      setQuestionPrompt(confirmText, buildFactConfirmation(state.signals, "en"));
       $("yesno-row").hidden = false;
       $("btn-ans-yes").textContent = t(state.langCode, "correctBtn");
       $("btn-ans-no").textContent = t(state.langCode, "wrongBtn");
+      $("btn-ans-skip").textContent = t(state.langCode, "notSureBtn");
       voice.speak(confirmText, state.langCode);
       return;
     }
@@ -506,10 +535,12 @@ function askFollowupQuestion(qItem) {
   state.activeFollowup = qItem;
   state.askedFollowups.push(qItem.key);
   const qText = t(state.langCode, qItem.promptKey);
-  $("listening-prompt-text").textContent = qText;
+  const qEnglish = t("en", qItem.promptKey);
+  setQuestionPrompt(qText, qEnglish);
   $("yesno-row").hidden = false;
   $("btn-ans-yes").textContent = t(state.langCode, "yes");
   $("btn-ans-no").textContent = t(state.langCode, "no");
+  $("btn-ans-skip").textContent = t(state.langCode, "notSureBtn");
   $("listen-mic-label").textContent = t(state.langCode, "tapAndSpeak");
   voice.speak(qText, state.langCode);
 }
