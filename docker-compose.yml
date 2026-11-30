@@ -1,0 +1,7 @@
+services:
+  dhokha-roko:
+    build: .
+    container_name: dhokha-roko
+    ports:
+      - "3000:3000"
+    restart: unless-stopped

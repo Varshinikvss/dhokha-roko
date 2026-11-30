@@ -54,22 +54,31 @@ export function sanitizeSensitiveInput(rawText) {
   return { cleanedText: text, detectedSensitive };
 }
 
+// Unicode-aware word edge. JS \b only understands ASCII letters, so it never matched
+// Devanagari/Telugu/Tamil/etc. terms. These lookarounds work for every script.
+const EDGE_L = "(?<![\\p{L}\\p{M}\\p{N}_])";
+const EDGE_R = "(?![\\p{L}\\p{M}\\p{N}_])";
+const edged = (alts) => new RegExp(EDGE_L + "(?:" + alts.join("|") + ")" + EDGE_R, "iu");
+
+const SPLIT_WORDS = ["but", "and", "lekin", "पर", "और", "ஆனால்", "కానీ", "ಆದರೆ", "আর"];
+const CLAUSE_SPLIT = new RegExp("[.,;!?।\\n]+|" + EDGE_L + "(?:" + SPLIT_WORDS.join("|") + ")" + EDGE_R, "iu");
+
+const NEGATION = edged([
+  "no", "not", "never", "didn['’]?t", "did\\s+not", "without", "nahi", "nahin", "mat", "nako",
+  "नहीं", "नको", "नाही", "नही", "নয়", "না", "இல்லை", "లేదు", "ಕೇಳಲಿಲ್ಲ", "ಇಲ್ಲ", "નથી", "નહીં", "ਨਹੀਂ", "ഇല്ല", "ନାହିଁ"
+]);
+
 // Clause-level negation helper so phrases like "no OTP asked" -> false, not true
 function matchWithNegation(text, positiveRegex) {
-  const clauses = text.split(/[.,;!?।\n]+|(?:\bbut\b|\band\b|\blekin\b|\bपर\b|\bऔर\b|\bஆனால்\b|\bకానీ\b|\bಆದರೆ\b|\bআর\b)/i);
-  const negationRegex = /(\bno\b|\bnot\b|\bnever\b|\bdidn['’]?t\b|\bdid\s+not\b|\bwithout\b|\bnahi\b|\bnahin\b|\bmat\b|\bnako\b|\bनहीं\b|\bनको\b|\bनाही\b|\bनही\b|\bনয়\b|\bনা\b|\bஇல்லை\b|\bలేదు\b|\bಕೇಳಲಿಲ್ಲ\b|\bಇಲ್ಲ\b|\bनहीं कहा\b|\bमांगा नहीं\b|\bનથી\b|\bકોઈ\s+ઓટીપી\b)/i;
-
+  const clauses = text.split(CLAUSE_SPLIT);
   let sawPositive = false;
   let sawNegated = false;
 
   for (const clause of clauses) {
-    if (!clause.trim()) continue;
+    if (!clause || !clause.trim()) continue;
     if (positiveRegex.test(clause)) {
-      if (negationRegex.test(clause)) {
-        sawNegated = true;
-      } else {
-        sawPositive = true;
-      }
+      if (NEGATION.test(clause)) sawNegated = true;
+      else sawPositive = true;
     }
   }
 
@@ -98,11 +107,11 @@ export function extractSignalsLocal(text) {
   }
 
   // 1. claims_authority
-  const authRegex = /(police|cbi|ncb|customs|ed\b|rbi|court|judge|officer|inspector|cyber\s*crime|bank\s*(?:manager|staff|officer|se|from)|trai|income\s*tax|electricity|police\s*station|पुलिस|सीबीआई|कस्टम्स|अधिकारी|बैंक\s*(?:से|अधिकारी)|पोलीस|पोलिस|कस्टम्स|போலீஸ்|వాలంటీర్|పోలీస్|ಪೊಲೀಸ್|ಬ್ಯಾಂಕ್\s*ಆಫೀಸರ್|ব্যাংক|পুলিশ|বিদ্যুৎ|મુંબઈ|કસ્ટમ્સ|बिजली\s*विभाग)/i;
+  const authRegex = /(\b(?:police|cbi|ncb|customs|ed|rbi|court|judge|officer|inspector|cyber\s*crime|bank\s*(?:manager|staff|officer|se|from)|trai|income\s*tax|electricity|police\s*station)\b|पुलिस|सीबीआई|कस्टम्स|अधिकारी|बैंक\s*(?:से|अधिकारी)|पोलीस|पोलिस|कस्टम्स|போலீஸ்|వాలంటీర్|పోలీస్|ಪೊಲೀಸ್|ಬ್ಯಾಂಕ್\s*ಆಫೀಸರ್|ব্যাংক|পুলিশ|বিদ্যুৎ|મુંબઈ|કસ્ટમ્સ|बिजली\s*विभाग)/i;
   signals.claims_authority = matchWithNegation(text, authRegex);
 
   // 2. asks_for_money
-  const moneyRegex = /(money|rs\.?|rupees|₹|lakh|thousand|pay\b|send\b|transfer|fine|penalty|fee|settlement|verify.*amount|cash|पैसे|रुपये|रुपए|भेजो|भेजने|देने|ट्रांसफर|पैसा|पाठवा|टंका|টাকা|পাঠান|பணம்|డబ్బు|రూపాయలు|ಹಣ|પૈસા|રૂપિયા|ਪੈਸੇ|dabbulu|kaasu|paise|bhejo|bhejne|50,000|20,000|5,000|350)/i;
+  const moneyRegex = /(\b(?:money|rs|rupees|lakh|thousand|pay|send|transfer(?:red)?|fine|penalty|fees?|settlement|cash)\b|\bverify.*amount|₹|पैसे|रुपये|रुपए|भेजो|भेजने|देने|ट्रांसफर|पैसा|पाठवा|टंका|টাকা|পাঠান|பணம்|డబ్బు|రూపాయలు|ಹಣ|પૈસા|રૂપિયા|ਪੈਸੇ|\b(?:dabbulu|kaasu|paise|bhejo|bhejne)\b|(?<![\d,])(?:50,000|20,000|5,000|350)(?![\d,]))/i;
   const rawMoney = matchWithNegation(text, moneyRegex);
   if (/(cash\s*on\s*delivery|कैश\s*ऑन\s*डिलीवरी)/i.test(lower) && !/(otp|pin|app|arrest|urgent|advance)/i.test(lower)) {
     signals.asks_for_money = false;
@@ -113,11 +122,11 @@ export function extractSignalsLocal(text) {
   }
 
   // 3. asks_for_otp_or_pin
-  const otpRegex = /(otp|pin|mpin|upi\s*pin|cvv|passcode|password|verification\s*code|accept\s*request|enter\s*pin|approve\s*request|ओटीपी|पिन|ओ\.टी\.पी|ওটিপি|পিন|ఓటీపీ|పిన్|ஒடிபி|பின்|ಒಟಿಪಿ|ಪಿನ್|ઓટીપી)/i;
+  const otpRegex = /(\b(?:otp|pin|mpin|upi\s*pin|cvv|passcode|password|verification\s*code|accept\s*request|enter\s*pin|approve\s*request)\b|ओटीपी|पिन|ओ\.टी\.पी|ওটিপি|পিন|ఓటీపీ|పిన్|ஒடிபி|பின்|ಒಟಿಪಿ|ಪಿನ್|ઓટીપી)/i;
   signals.asks_for_otp_or_pin = matchWithNegation(text, otpRegex);
 
   // 4. asks_to_install_app
-  const appRegex = /(anydesk|teamviewer|quicksupport|rustdesk|apk|install\s*(?:an\s*)?app|download\s*(?:an\s*)?app|screen\s*share|ऐप\s*(?:डाउनलोड|इंस्टॉल)|अ‍ॅप|app\s*install|ऐप\s*डालने)/i;
+  const appRegex = /(\b(?:anydesk|teamviewer|quicksupport|rustdesk|apk|install\s*(?:an\s*)?app|download\s*(?:an\s*)?app|screen\s*share)\b|ऐप\s*(?:डाउनलोड|इंस्टॉल)|अ‍ॅप|app\s*install|ऐप\s*डालने)/i;
   signals.asks_to_install_app = matchWithNegation(text, appRegex);
 
   // 5. demands_secrecy
@@ -125,11 +134,11 @@ export function extractSignalsLocal(text) {
   signals.demands_secrecy = matchWithNegation(text, secrecyRegex);
 
   // 6. threatens_arrest
-  const arrestRegex = /(arrest|warrant|jail|fir\b|drugs|parcel|illegal|money\s*laundering|case\s*filed|digital\s*arrest|अरेस्ट|गिरफ्तार|वारंट|जेल|ड्रग्स|बेकायदेशीर|पार्सल\s*में\s*ड्रग्स|अटक|மிரட்டினார்கள்|அரெஸ்ட்|అరెస్ట్|ಜೈಲು|গ্রেপ্তার)/i;
+  const arrestRegex = /(\b(?:arrest(?:ed)?|warrant|jail|fir|drugs|illegal|money\s*laundering|case\s*filed|digital\s*arrest)\b|\bparcel\b[^.,;।]{0,40}\b(?:drugs|illegal|seized|customs)\b|अरेस्ट|गिरफ्तार|वारंट|जेल|ड्रग्स|बेकायदेशीर|पार्सल\s*में\s*ड्रग्स|अटक|மிரட்டினார்கள்|அரெஸ்ட்|అరెస్ట్|ಜೈಲು|গ্রেপ্তার)/i;
   signals.threatens_arrest = matchWithNegation(text, arrestRegex);
 
   // 7. urgency
-  const urgencyRegex = /(urgent|immediately|today|right\s*now|within\s*\d+\s*(?:hour|min)|block(?:ed)?|suspend|freeze|cut\s*off|disconnect|aaj\s*band|abhi|turant|तुरंत|अभी|आज\s*बंद|तात्काळ|ताबडतोब|আজ\s*রাত|এখনই|কেটে\s*দেওয়া|உடனே|వెంటనే|இப்போது|ಈಗಲೇ|જલ્દી|ઉતાવળ)/i;
+  const urgencyRegex = /(\b(?:urgent|immediately|right\s*now|within\s*\d+\s*(?:hours?|min(?:ute)?s?)|block(?:ed)?|suspend(?:ed)?|freeze|frozen|cut\s*off|disconnect(?:ed)?|aaj\s*band|abhi|turant)\b|तुरंत|अभी|आज\s*बंद|तात्काळ|ताबडतोब|আজ\s*রাত|এখনই|কেটে\s*দেওয়া|உடனே|వెంటనే|இப்போது|ಈಗಲೇ|જલ્દી|ઉતાવળ)/i;
   signals.urgency = matchWithNegation(text, urgencyRegex);
 
   // 8. already_paid
