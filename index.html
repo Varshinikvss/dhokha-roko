@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#1D4ED8" />
+  <meta name="description" content="Dhokha Roko — Voice-first scam shield for India in 24 languages." />
+  <title>Dhokha Roko — धोखा रोको</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="apple-touch-icon" href="./icons/icon.svg" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell" id="app-shell">
+    <!-- Top Header -->
+    <header class="top-bar">
+      <div class="brand">
+        <span class="brand-shield" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="M9 12l2 2 4-4"/>
+          </svg>
+        </span>
+        <span class="brand-name">Dhokha Roko</span>
+      </div>
+
+      <div class="top-actions">
+        <button type="button" class="pill-btn" id="btn-open-demo" aria-label="Open 10 demo scenarios">
+          Demo (10)
+        </button>
+        <button type="button" class="pill-btn pill-lang" id="btn-open-lang" aria-label="Choose language">
+          <span id="current-lang-label">हिन्दी</span>
+          <span aria-hidden="true">▾</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Sensitive Info / Language Switch / Status Banner -->
+    <div class="banner-slot" id="banner-slot" hidden>
+      <div class="notice-banner" id="notice-banner" role="status" aria-live="polite">
+        <p class="notice-text" id="notice-text"></p>
+        <div class="notice-actions" id="notice-actions" hidden>
+          <button type="button" class="btn-small btn-blue-outline" id="btn-notice-yes"></button>
+          <button type="button" class="btn-small btn-ghost" id="btn-notice-no"></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SCREEN 1: HOME -->
+    <main class="screen" id="screen-home">
+      <section class="home-hero">
+        <h1 class="tagline-main">रुकिए। पहले बताइए।</h1>
+        <p class="tagline-sub" id="home-tagline-sub">Stop. Tell me first.</p>
+      </section>
+
+      <section class="weak-lang-card card" id="weak-lang-card" hidden>
+        <p id="weak-lang-text"></p>
+      </section>
+
+      <section class="mic-stage">
+        <div class="mic-ring-outer">
+          <button type="button" class="mic-btn mic-large" id="mic-home" aria-label="Tap and speak">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+              <line x1="12" x2="12" y1="19" y2="22"/>
+            </svg>
+          </button>
+        </div>
+        <p class="mic-label" id="home-mic-label">Tap and speak</p>
+        <button type="button" class="link-btn subtle-audio-btn" id="btn-play-greeting">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+          </svg>
+          <span id="label-play-greeting">Hear greeting</span>
+        </button>
+      </section>
+
+      <section class="card hint-card">
+        <p class="hint-text" id="home-hint-example"></p>
+      </section>
+
+      <section class="type-fallback-wrap">
+        <button type="button" class="link-btn" id="btn-toggle-type">Type instead</button>
+        <form class="type-box card" id="home-type-form" hidden>
+          <textarea
+            id="home-type-input"
+            rows="3"
+            placeholder="Write what the caller or message said..."
+            autocomplete="off"
+          ></textarea>
+          <div class="type-box-actions">
+            <button type="submit" class="btn-primary" id="btn-submit-text">Check this</button>
+          </div>
+        </form>
+      </section>
+
+      <p class="privacy-note" id="home-privacy-note">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+        </svg>
+        <span id="home-nothing-saved">Nothing is saved after you leave</span>
+      </p>
+    </main>
+
+    <!-- SCREEN 2: LISTENING / CLARIFY -->
+    <main class="screen" id="screen-listening" hidden>
+      <div class="listen-top-row">
+        <button type="button" class="link-btn" id="btn-listen-back">← Home</button>
+        <button type="button" class="link-btn" id="btn-open-ai-settings">AI Assist (Optional)</button>
+      </div>
+
+      <!-- Prompt or Follow-up / Confirmation Card -->
+      <section class="card question-card" id="question-card">
+        <p class="question-text" id="listening-prompt-text"></p>
+        <div class="yesno-row" id="yesno-row" hidden>
+          <button type="button" class="btn-choice btn-yes" id="btn-ans-yes">Yes</button>
+          <button type="button" class="btn-choice btn-no" id="btn-ans-no">No</button>
+          <button type="button" class="btn-choice btn-skip" id="btn-ans-skip">Not sure</button>
+        </div>
+      </section>
+
+      <!-- Live Transcript Card -->
+      <section class="card transcript-card" aria-live="polite">
+        <p class="transcript-caption" id="transcript-caption">Live transcript</p>
+        <p class="transcript-body" id="live-transcript">...</p>
+      </section>
+
+      <!-- Low Confidence / Retry Controls -->
+      <section class="card retry-card" id="retry-card" hidden>
+        <p class="retry-message" id="retry-message"></p>
+        <div class="retry-actions">
+          <button type="button" class="btn-primary" id="btn-try-again">Try Again</button>
+        </div>
+      </section>
+
+      <!-- Fallback Typing Box after 2 speech failures or on weak-language fallback -->
+      <form class="type-box card" id="listen-type-form" hidden>
+        <textarea
+          id="listen-type-input"
+          rows="2"
+          placeholder="Write your reply here..."
+          autocomplete="off"
+        ></textarea>
+        <div class="type-box-actions">
+          <button type="submit" class="btn-primary" id="btn-listen-submit-text">Check this</button>
+        </div>
+      </form>
+
+      <!-- Single Large 104px Mic + Animated Sound Bars -->
+      <section class="mic-stage mic-stage-compact">
+        <div class="sound-bars" id="sound-bars" aria-hidden="true">
+          <span class="bar"></span>
+          <span class="bar"></span>
+          <span class="bar"></span>
+          <span class="bar"></span>
+          <span class="bar"></span>
+        </div>
+        <div class="mic-ring-outer" id="listen-mic-ring">
+          <button type="button" class="mic-btn mic-large" id="mic-listening" aria-label="Tap when you're done">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+              <line x1="12" x2="12" y1="19" y2="22"/>
+            </svg>
+          </button>
+        </div>
+        <p class="mic-label" id="listen-mic-label">Tap when you're done</p>
+      </section>
+    </main>
+
+    <!-- SCREEN 3: ANSWER -->
+    <main class="screen" id="screen-answer" hidden>
+      <!-- Risk Badge & One-line Verdict -->
+      <section class="card verdict-card">
+        <div class="verdict-header">
+          <span class="risk-badge" id="answer-risk-badge">High Risk</span>
+          <button type="button" class="link-btn" id="btn-answer-restart">Check another</button>
+        </div>
+        <p class="verdict-text" id="answer-verdict-text"></p>
+      </section>
+
+      <!-- Standard 3 Steps ("Do this now") -->
+      <section class="card steps-card" id="standard-steps-card">
+        <h2 class="section-title" id="do-this-now-title">Do this now</h2>
+        <div class="steps-grid">
+          <div class="step-item">
+            <span class="step-icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7 2 2 0 0 1 1.72 2v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.42 19.42 0 0 1-3.33-2.67"/>
+                <path d="M14.5 2.5a19.79 19.79 0 0 0-8.63 3.07A2 2 0 0 0 4 7.36v3a2 2 0 0 0 1.72 2 12.84 12.84 0 0 0 2.81.7 2 2 0 0 0 2.11-.45"/>
+                <line x1="2" x2="22" y1="2" y2="22"/>
+              </svg>
+            </span>
+            <span class="step-label" id="step-hang-up">Hang up now</span>
+          </div>
+          <div class="step-item">
+            <span class="step-icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                <polyline points="14 2 14 8 20 8"/>
+                <line x1="4" x2="20" y1="4" y2="20"/>
+              </svg>
+            </span>
+            <span class="step-label" id="step-no-docs">Share no codes or ID</span>
+          </div>
+          <div class="step-item">
+            <span class="step-icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"/>
+                <path d="M9 8h6M9 12h6M11 8c1.5 0 2.5 1 2.5 2s-1 2-2.5 2l3 4"/>
+                <line x1="4" x2="20" y1="4" y2="20"/>
+              </svg>
+            </span>
+            <span class="step-label" id="step-no-money">Send no money</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Emergency Steps ("I already paid") -->
+      <section class="card emergency-card" id="emergency-steps-card" hidden>
+        <h2 class="section-title" id="emergency-title">Emergency steps — Act fast</h2>
+        <ol class="emergency-list">
+          <li id="emergency-step-1">Call 1930 immediately to freeze the money.</li>
+          <li id="emergency-step-2">Call your bank (number on card back) to flag the payment.</li>
+          <li id="emergency-step-3">Save screenshots and transaction ID. Never call the scammer back.</li>
+        </ol>
+      </section>
+
+      <!-- Action Buttons -->
+      <section class="answer-actions">
+        <a class="btn-action-primary" id="btn-call-1930" href="tel:1930">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+          </svg>
+          <span id="label-call-1930">Call 1930</span>
+        </a>
+
+        <button type="button" class="btn-action-secondary" id="btn-tell-family">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+            <circle cx="9" cy="7" r="4"/>
+            <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+          </svg>
+          <span id="label-tell-family">Tell family</span>
+        </button>
+      </section>
+
+      <section class="answer-secondary-row">
+        <button type="button" class="btn-outline" id="btn-say-again">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+          </svg>
+          <span id="label-say-again">Say it again</span>
+        </button>
+
+        <button type="button" class="btn-outline" id="btn-already-paid">
+          <span id="label-already-paid">I already paid</span>
+        </button>
+      </section>
+
+      <!-- Single Small ~58px Mic Button on Answer Screen -->
+      <section class="answer-mic-bar">
+        <button type="button" class="mic-btn mic-small" id="mic-answer" aria-label="Tap to speak again">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+            <line x1="12" x2="12" y1="19" y2="22"/>
+          </svg>
+        </button>
+        <span class="answer-mic-caption" id="answer-mic-caption">Tap to ask or check again</span>
+      </section>
+    </main>
+
+    <!-- Persistent Footer on Every Screen -->
+    <footer class="app-footer">
+      <p id="footer-text">Guidance only. In an emergency, call 1930.</p>
+    </footer>
+  </div>
+
+  <!-- MODAL: LANGUAGE PICKER (All 24 in own script) -->
+  <div class="modal-backdrop" id="modal-lang" hidden>
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="modal-lang-title">
+      <div class="modal-header">
+        <h2 id="modal-lang-title">Choose Language / भाषा चुनें</h2>
+        <button type="button" class="close-btn" data-close="modal-lang" aria-label="Close">✕</button>
+      </div>
+      <div class="lang-grid" id="lang-grid"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: DEMO SCENARIOS (10: 6 Scam, 4 Normal) -->
+  <div class="modal-backdrop" id="modal-demo" hidden>
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="modal-demo-title">
+      <div class="modal-header">
+        <h2 id="modal-demo-title">Demo Scenarios (No Mic Needed)</h2>
+        <button type="button" class="close-btn" data-close="modal-demo" aria-label="Close">✕</button>
+      </div>
+      <p class="modal-sub">Tap any sample to test Dhokha Roko instantly (6 scam, 4 normal):</p>
+      <div class="demo-list" id="demo-list"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: TELL FAMILY (3-sentence shareable message) -->
+  <div class="modal-backdrop" id="modal-family" hidden>
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="modal-family-title">
+      <div class="modal-header">
+        <h2 id="modal-family-title">Tell your family</h2>
+        <button type="button" class="close-btn" data-close="modal-family" aria-label="Close">✕</button>
+      </div>
+      <textarea class="family-msg-box" id="family-msg-text" rows="5" readonly></textarea>
+      <div class="family-actions">
+        <button type="button" class="btn-primary" id="btn-copy-family">Copy message</button>
+        <button type="button" class="btn-outline" id="btn-share-family">Share on WhatsApp / Apps</button>
+      </div>
+      <p class="toast-msg" id="family-copied-toast" hidden></p>
+    </div>
+  </div>
+
+  <!-- MODAL: OPTIONAL LLM SETTINGS (Session RAM Only) -->
+  <div class="modal-backdrop" id="modal-ai" hidden>
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="modal-ai-title">
+      <div class="modal-header">
+        <h2 id="modal-ai-title">Optional AI Extraction (RAM Only)</h2>
+        <button type="button" class="close-btn" data-close="modal-ai" aria-label="Close">✕</button>
+      </div>
+      <p class="modal-sub">
+        Dhokha Roko works offline with zero keys. If you add a key here, it stays only in memory until you close the tab and is used only to extract signals and plain wording — risk scoring always uses <code>rules.json</code>.
+      </p>
+      <div class="ai-form">
+        <label>
+          Provider
+          <select id="ai-provider">
+            <option value="gemini">Google Gemini API</option>
+            <option value="openai">OpenAI-compatible API</option>
+          </select>
+        </label>
+        <label>
+          API Endpoint
+          <input type="url" id="ai-endpoint" value="https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent" />
+        </label>
+        <label>
+          API Key (never saved)
+          <input type="password" id="ai-key" placeholder="Optional..." autocomplete="off" />
+        </label>
+        <button type="button" class="btn-primary" id="btn-save-ai">Use for this session</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

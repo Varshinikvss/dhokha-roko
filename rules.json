@@ -1,0 +1,46 @@
+{
+  "version": "1.0.0",
+  "description": "Editable plain-code scoring rules for Dhokha Roko. Scoring is deterministic and never decided by an AI model.",
+  "signal_weights": {
+    "claims_authority": 2,
+    "asks_for_money": 3,
+    "asks_for_otp_or_pin": 4,
+    "asks_to_install_app": 4,
+    "demands_secrecy": 3,
+    "threatens_arrest": 4,
+    "urgency": 2
+  },
+  "scam_types": {
+    "digital_arrest": {
+      "label_key": "scam_digital_arrest",
+      "required_any": ["threatens_arrest", "demands_secrecy"],
+      "supporting": ["claims_authority", "asks_for_money", "urgency"],
+      "preferred_channels": ["video_call", "call", "whatsapp"],
+      "high_threshold": 7,
+      "medium_threshold": 4
+    },
+    "fake_kyc": {
+      "label_key": "scam_fake_kyc",
+      "required_any": ["asks_for_otp_or_pin", "asks_to_install_app"],
+      "supporting": ["claims_authority", "urgency", "asks_for_money"],
+      "preferred_channels": ["sms", "call", "whatsapp"],
+      "high_threshold": 6,
+      "medium_threshold": 4
+    },
+    "upi_collect": {
+      "label_key": "scam_upi_collect",
+      "required_any": ["asks_for_money", "asks_for_otp_or_pin"],
+      "supporting": ["urgency", "claims_authority"],
+      "preferred_channels": ["upi_app", "call", "whatsapp"],
+      "high_threshold": 6,
+      "medium_threshold": 3
+    }
+  },
+  "risk_thresholds": {
+    "high_min_score": 7,
+    "medium_min_score": 4,
+    "low_max_positive_signals": 1,
+    "weak_signal_not_sure_when_ambiguous": true
+  },
+  "rules_note": "Never output '100% scam'. Always phrase High risk as 'very likely' with a clear plain-language reason."
+}

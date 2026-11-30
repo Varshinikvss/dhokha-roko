@@ -1,0 +1,27 @@
+{
+  "app_name": "Dhokha Roko",
+  "app_name_hi": "धोखा रोको",
+  "default_language": "hi",
+  "helplines": {
+    "national_cyber_helpline": "1930",
+    "national_cyber_tel": "tel:1930",
+    "women_helpline": "181",
+    "police_emergency": "112",
+    "reporting_portal": "https://cybercrime.gov.in"
+  },
+  "speech": {
+    "silence_timeout_ms": 6000,
+    "low_confidence_threshold": 0.48,
+    "max_speech_failures": 2,
+    "tts_rate": 0.85,
+    "tts_pitch": 1.0
+  },
+  "flow": {
+    "max_followup_questions": 3
+  },
+  "llm": {
+    "enabled_by_default": false,
+    "purpose": "signal_extraction_and_plain_explanation_only",
+    "never_score_with_llm": true
+  }
+}

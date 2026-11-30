@@ -1,0 +1,19 @@
+{
+  "name": "Dhokha Roko — धोखा रोको",
+  "short_name": "Dhokha Roko",
+  "description": "Voice-first scam shield for India in 24 languages.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F8FAFC",
+  "theme_color": "#1D4ED8",
+  "icons": [
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "192x192 512x512 any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
